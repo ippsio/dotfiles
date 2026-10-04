@@ -16,15 +16,21 @@ git_prompt() {
   REPLY=
   _find_up .git || return 0
   local gitdir=$REPLY
-  local t0 t1 t2 UNTRACKED UNSTAGED UNMERGED STASH STAGED AHEAD BEHIND BRANCH TRACK
+  local t0 t1 t2 UNTRACKED UNSTAGED UNMERGED STASH STAGED AHEAD BEHIND NOUPSTREAM BRANCH TRACK
   t0=${${EPOCHREALTIME/./}[1,13]}
   local untracked=0 unstaged=0 staged=0 unmerged=0 conflict=0 ahead=0 behind=0 stash=0
+  # upstream 未設定のブランチに対して git は branch.upstream 行と branch.ab 行を出力しない。
+  # そのため upstream は空文字列のままになり、追随済み(A0 B0)と未設定とを区別できる。
+  local upstream=
   local -a porcelain
   porcelain=("${(@f)$(git status --porcelain=v2 --branch --show-stash 2>/dev/null)}")
   t1=${${EPOCHREALTIME/./}[1,13]}
   local line
   for line in "${porcelain[@]}"; do
     case "$line" in
+      "# branch.upstream"*)
+        upstream=${line##* }
+        ;;
       "# branch.ab"*)
         ahead=${line#*+}
         ahead=${ahead%% *}
@@ -85,8 +91,9 @@ git_prompt() {
   # else
   #   repo="${url#https://*/}"
   # fi
-  local remote_tmp=${cfg_lines[i]#*\"}
-  local remote=${remote_tmp%%\"*}
+  # remote 名は .git/config の第一 remote ではなく upstream から取る。
+  # .git/config の第一 remote は現在のブランチの追跡先とは限らないからだ。
+  local remote=${upstream%%/*}
   local head=$(<$gitdir/HEAD)
   local branch="${head#ref: refs/heads/}"
   local merge
@@ -114,7 +121,13 @@ git_prompt() {
 
   AHEAD="%F{#AA2299}"
   BEHIND="%F{#AA2299}"
-  local aheadbehind="${AHEAD}A${ahead}%f ${BEHIND}B${behind}%f"
+  NOUPSTREAM="%F{#AA2299}"
+  local aheadbehind
+  if [[ -n "$upstream" ]]; then
+    aheadbehind="${AHEAD}A${ahead}%f ${BEHIND}B${behind}%f"
+  else
+    aheadbehind="${NOUPSTREAM}NO-UPSTREAM%f"
+  fi
 
   local -a git_caution_ar
   [[ -n "$merge" ]] && git_caution_ar+=( "%K{1}${merge}%k")

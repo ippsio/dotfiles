@@ -1,2 +1,0 @@
-#!/usr/bin/env bash
-rg4fzf "$@"| fzf2vim

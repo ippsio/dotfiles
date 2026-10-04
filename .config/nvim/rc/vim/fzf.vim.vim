@@ -103,23 +103,30 @@ command! -bang -nargs=? -complete=dir FzfFiles
       \ )
 
 function! s:EditFile(args0)
-  let l:list = split(a:args0[0], "\t")
+  let l:list = split(a:args0[0], ':')
   execute 'edit +' . l:list[1] . ' ' . l:list[0]
 endfunction
 
 " ファイルの内容をgit-grep、及びripgrepで検索して、さらにfzfで絞り込む
-" :Grep  foo → リテラル検索 (-F)
-" :Grep! foo → 正規表現検索
-command! -bang -nargs=* Grep
-  \ call fzf#run({
-  \   'source': 'rg4fzf ' . (<bang>0 ? '' : '-F ') . shellescape(<q-args>),
+" 引数 a:bang が 0 の場合、この関数は rg にリテラル検索 (-F) をさせる。1 の場合、正規表現検索をさせる。
+" この関数は、rg に隠しファイルとシンボリックリンク先も検索させ、.git ディレクトリを検索対象から除かせる。
+" 引数 a:no_ignore が 0 の場合、この関数は rg に --ignore-vcs を付けて、.gitignore 等の ignore ファイルを尊重させる。
+" 1 の場合、この関数は rg に --ignore-vcs を付けず、ignore ファイルを無視して全ファイルを検索させる。
+" この関数は、rg に --vimgrep 既定の「ファイル:行番号:内容」形式で出力させる。s:EditFile と fzf の --delimiter が、コロン区切りを前提とするからだ。
+" この関数は、検索パターンを -e で rg に渡す。- で始まるパターンを、rg がフラグと誤認しないようにするためだ。
+function! s:Grep(bang, no_ignore, args)
+  call fzf#run({
+  \   'source': 'rg --hidden --no-ignore --follow --glob ' . shellescape('!.git') . ' --glob ' . shellescape('!.git/*')
+  \   . (a:no_ignore ? '' : ' --ignore-vcs')
+  \   . ' --color=always --vimgrep --no-column '
+  \   . (a:bang ? '' : '-F ') . '-e ' . shellescape(a:args),
   \   'sink*': function('s:EditFile'),
   \   'options': '-m'
-  \   . ' --delimiter="\t" '
+  \   . ' --delimiter=":" '
   \   . ' --tabstop=3 '
   \   . ' --style=minimal '
   \   . ' --ansi '
-  \   . ' --prompt ' . shellescape('fzf.vim.vim Grep' . (<bang>0 ? '!(regex)' : '(literal)') . ' (' . <q-args> . ') > ') . ' '
+  \   . ' --prompt ' . shellescape('fzf.vim.vim Grep' . (a:no_ignore ? 'All' : '') . (a:bang ? '!(regex)' : '(literal)') . ' (' . a:args . ') > ') . ' '
   \   . ' --info=inline '
   \   . ' --layout reverse '
   \   . ' --with-nth=1.. '
@@ -128,20 +135,50 @@ command! -bang -nargs=* Grep
   \   . ' --no-hscroll '
   \   . ' --bind "tab:execute(git_pull_request_open_by_file_line {2} {3})" '
   \   . ' --bind "ctrl-_:toggle-preview" '
-  \   . ' --preview "git_blame_colored {1} {2} ' . shellescape(<q-args>) . ' {q}"'
+  \   . ' --preview "git_blame_colored {1} {2} ' . shellescape(a:args) . ' {q}"'
   \   . ' --preview-window "bottom,60%,border-top,~3,+{1}+3/2" ',
   \   'window': { 'width': 0.95, 'height': 0.99 }
   \   })
+endfunction
+
+" :Grep  foo → リテラル検索 (-F)。.gitignore 等の ignore ファイルを尊重する。
+" :Grep! foo → 正規表現検索。.gitignore 等の ignore ファイルを尊重する。
+command! -bang -nargs=* Grep call s:Grep(<bang>0, 0, <q-args>)
+
+" :GrepAll  foo → リテラル検索 (-F)。.gitignore 等の ignore ファイルを無視する。
+" :GrepAll! foo → 正規表現検索。.gitignore 等の ignore ファイルを無視する。
+command! -bang -nargs=* GrepAll call s:Grep(<bang>0, 1, <q-args>)
 
 function! s:open_file(file) abort
   execute 'edit' fnameescape(a:file)
 endfunction
 
-" ファイルの内容をgit-grep、及びripgrepで検索して、さらにfzfで絞り込む
+" 選択行の2列目（コミットハッシュ）のコミットを、vim-fugitive の :Gedit で開く。
+" 複数選択した場合、1件目を現在のウィンドウに開き、2件目以降を新しいタブに開く。
+" 2列目がコミットハッシュでない行（git_deepblame の見出し行・区切り線）は無視する。
+function! s:GitShowCommit(lines) abort
+  if exists(':Gedit') != 2
+    return s:warn('vim-fugitive が読み込まれていないため、コミットを開けません。')
+  endif
+  let l:hashes = []
+  for l:line in a:lines
+    " fzf の --ansi が色を除かなかった場合に備え、エスケープシーケンスを除いてから分割する。
+    let l:fields = split(substitute(l:line, '\e\[[0-9;]*[mK]', '', 'g'), "\t")
+    if len(l:fields) >= 2 && l:fields[1] =~# '^\x\{7,40}$' && index(l:hashes, l:fields[1]) < 0
+      call add(l:hashes, l:fields[1])
+    endif
+  endfor
+  for l:i in range(len(l:hashes))
+    execute (l:i == 0 ? 'Gedit ' : 'Gtabedit ') . l:hashes[l:i]
+  endfor
+endfunction
+
+" 現在のバッファのファイルについて、検索語を追加・削除したコミットを git_deepblame で探し、fzf で絞り込む。
+" enter は、選択行のコミットを s:GitShowCommit で開く。
 command! -bang -nargs=* GitDeepblame
   \ call fzf#run({
-  \   'source': 'git_deepblame ' . shellescape(<q-args>) . ' -- ' . system('git_obtain_relative_path ' . expand('%:p')),
-  \   'sink*': function('s:EditFile'),
+  \   'source': 'git_deepblame ' . shellescape(<q-args>) . ' -- ' . shellescape(expand('%:p')),
+  \   'sink*': function('s:GitShowCommit'),
   \   'options': '-m'
   \   . ' --delimiter="\t" '
   \   . ' --tabstop=3 '
