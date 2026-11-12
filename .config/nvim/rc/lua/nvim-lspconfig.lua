@@ -12,7 +12,40 @@ vim.lsp.config('*', {
     -- Buffer local mappings.
     local opts = { buffer = bufnr }
     vim.keymap.set('n', 'gD', vim.lsp.buf.declaration, opts)
-    vim.keymap.set('n', 'gd', vim.lsp.buf.definition, opts)
+    -- ruby-lsp は同一位置の定義を重複して返す場合がある。
+    -- 重複を除去し、候補が1件に畳めた場合は quickfix を開かず定義へ直接ジャンプする。
+    local function goto_definition()
+      vim.lsp.buf.definition({
+        on_list = function(list)
+          local seen, items = {}, {}
+          for _, item in ipairs(list.items) do
+            local key = table.concat({ item.filename, item.lnum, item.col }, ':')
+            if not seen[key] then
+              seen[key] = true
+              table.insert(items, item)
+            end
+          end
+
+          if #items == 1 then
+            local item = items[1]
+            local from = vim.fn.getpos('.')
+            from[1] = vim.api.nvim_get_current_buf()
+            vim.cmd("normal! m'")
+            vim.fn.settagstack(vim.fn.win_getid(), {
+              items = { { tagname = vim.fn.expand('<cword>'), from = from } },
+            }, 't')
+            vim.cmd.edit(vim.fn.fnameescape(item.filename))
+            vim.api.nvim_win_set_cursor(0, { item.lnum, item.col - 1 })
+            vim.cmd('normal! zv')
+            return
+          end
+
+          vim.fn.setqflist({}, ' ', { title = list.title, items = items })
+          vim.cmd('botright copen')
+        end,
+      })
+    end
+    vim.keymap.set('n', 'gd', goto_definition, opts)
     vim.keymap.set('n', 'K', vim.lsp.buf.hover, opts)
     vim.keymap.set('n', '<f2>', vim.lsp.buf.rename, opts)
     vim.keymap.set('n', 'gr', vim.lsp.buf.references, opts)

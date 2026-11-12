@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# 標準入力の「ファイル<区切り文字>行番号<区切り文字>内容」形式の行を、fzf に渡す。
+# enter は {1}（ファイル）を {2}（行番号）の位置で nvim に開かせる。nvim 終了後、fzf に戻る。
+# 区切り文字は --delimiter=<区切り文字> または --delimiter <区切り文字> で指定する。未指定の場合、区切り文字は : になる。
+# 区切り文字は fzf の --delimiter にそのまま渡す。fzf は区切り文字を正規表現として扱うため、'\t' はタブ文字に一致する。
+# 例: rg -n foo | fzf_vim
+# 例: printf 'a.txt\t3\tfoo\n' | fzf_vim --delimiter='\t'
+usage() {
+  echo "Usage: $(basename "$0") [--delimiter=<区切り文字>]" >&2
+}
+
+delimiter=':'
+while (( $# > 0 )); do
+  case $1 in
+    --delimiter=*) delimiter=${1#--delimiter=} ;;
+    --delimiter)
+      if (( $# < 2 )); then
+        usage
+        exit 2
+      fi
+      delimiter=$2
+      shift
+      ;;
+    *)
+      usage
+      exit 2
+      ;;
+  esac
+  shift
+done
+
+if [[ -z "$delimiter" ]]; then
+  usage
+  exit 2
+fi
+
+fzf \
+  --no-multi \
+  --no-hscroll \
+  --no-sort \
+  --info=inline \
+  --ansi \
+  --delimiter="$delimiter" \
+  --tabstop=2 \
+  --nth=3.. \
+  --bind "enter:execute(nvim {1} +{2} < /dev/tty > /dev/tty)" \
+  --preview 'bat --color=always {1} --highlight-line {2}' \
+  --preview-window '+{2}+3/3,~7'

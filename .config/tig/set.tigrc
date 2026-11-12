@@ -44,8 +44,8 @@ set split-view-height = 80%
 # 長い行をラップするか
 # tigは'1'で行単位のステージ/アンステージができるのですが、wrap-lines=yesだとそれが使えないようです(Staging is not supported for wrapped linesという警告が表示されます)。
 # それは不便なのでwrap-linesはnoにします。
-# set wrap-lines = yes
-set wrap-lines = no
+set wrap-lines = yes
+# set wrap-lines = no
 # 行の描画のための文字グラフィックスの種類 [ascii|default|utf-8|<bool>]
 #
 # line-graphics (mixed) [ascii|default|utf-8|auto|<bool>]

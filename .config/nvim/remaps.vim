@@ -71,13 +71,21 @@ endfunction
 nmap <silent> <Esc> :<C-u>nohlsearch<CR>
 
 " [検索]
-" <F4> でハイライト中の文字(zレジスタの文字)をGrep。
-nnoremap <F4>       mz:call <SID>grep_z_register()<CR>
-function s:grep_z_register()
+" <F4> でハイライト中の文字(zレジスタの文字)をGrep。.gitignore 等の ignore ファイルを尊重する。
+nnoremap <F4>       mz:call <SID>grep_z_register(0)<CR>
+" Shift+F4 でハイライト中の文字(zレジスタの文字)をGrep。.gitignore 等の ignore ファイルを無視する。
+" NOTE: 端末(alacritty, tmux)は Shift+F4 の押下を CSI シーケンス `^[[1;2S` として nvim へ送り、
+" nvim はそのシーケンスを <S-F4> でなく <F16> として解釈する。そのため <F16> にマップする。
+" <S-F4> も併記するのは、端末が extended-keys を有効にした場合に <S-F4> が届くからだ。
+nnoremap <F16>      mz:call <SID>grep_z_register(1)<CR>
+nnoremap <S-F4>     mz:call <SID>grep_z_register(1)<CR>
+" 引数 a:no_ignore が 1 の場合、この関数は :Grep でなく :GrepAll を実行し、
+" .gitignore 等の ignore ファイルを無視して全ファイルを検索させる。
+function s:grep_z_register(no_ignore)
   " NOTE: どうやら2回escapeすると期待動作する。1回escapeだと期待動作しない。理由は知らん。
   let l:search_word = escape(@z, '\"$`')
   let l:search_word = escape(l:search_word, '\"$`')
-  call feedkeys(":Grep " . l:search_word . "\<CR>", "n")
+  call feedkeys(":" . (a:no_ignore ? 'GrepAll' : 'Grep') . " " . l:search_word . "\<CR>", "n")
 endfunction
 
 " [コマンドモードでの入力値の置換]

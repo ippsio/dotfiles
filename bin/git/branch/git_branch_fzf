@@ -36,6 +36,7 @@ do_fzf() {
     --ansi \
     --prompt="$basename0 > " \
     --no-sort \
+    --no-hscroll \
     --info=inline \
     --tabstop=3 \
     --delimiter="	" \

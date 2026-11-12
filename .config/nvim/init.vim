@@ -6,7 +6,7 @@ runtime! autocmds.vim
 runtime! jetpack.vim
 runtime! rc/functions/Hi.vim
 runtime! rc/functions/Calc.vim
-colorscheme sorbet
+colorscheme unokai
 augroup InitvimHi
   autocmd!
   "autocmd VimEnter * hi Search guibg=#cc2211

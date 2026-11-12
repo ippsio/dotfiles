@@ -15,17 +15,13 @@ zle_space() {
   lbuf_subtract_back "dej" 'deepl-cli-ej ""' && return 0
   lbuf_subtract_back "gej" 'gc-translate-cli-ej ""' && return 0
   lbuf_subtract_accept "i" "initvim" && return 0
-  lbuf_subtract "g" "rg2vim " && return 0
   lbuf_subtract_rbuf_eval "scp " "scp " "fzf_ssh_config" && return 0
   lbuf_subtract_rbuf_eval "ssh " "ssh " "fzf_ssh_config" && return 0
   lbuf_subtract_rbuf_eval "fd " "" "ls $HOME/dotfiles/bin/fd| fzf" && return 0
 
   if $(is_git_repo); then
+    lbuf_subtract "gg" "git grep " && return 0
     lbuf_subtract "gfo" "git fetch origin --prune" && return 0
-
-    lbuf_subtract "gg" "git_grep_fzf_vim " && return 0
-    lbuf_subtract "git_grep_fzf " "git_grep " && return 0
-    lbuf_subtract "git_grep " "git grep " && return 0
 
     lbuf_subtract_rbuf_eval "gco" "git checkout " "git_branch_fzf" && return 0
     lbuf_subtract_rbuf_eval "git branch -M" "git branch -M " "git branch --show-current" && return 0

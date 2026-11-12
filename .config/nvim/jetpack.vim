@@ -61,6 +61,7 @@ call jetpack#add('tpope/vim-fugitive', { 'on_event': 'VimEnter', 'hook_source': 
 call jetpack#add('airblade/vim-gitgutter', { 'on_event': 'VimEnter', 'hook_source': 'source $HOME/.config/nvim/rc/vim/vim-gitgutter.vim', })
 call jetpack#add('iberianpig/tig-explorer.vim', { 'on_event': 'VimEnter', })
 call jetpack#add('rhysd/conflict-marker.vim', { 'on_event': 'VimEnter', 'hook_post_source': 'source $HOME/.config/nvim/rc/vim/conflict-marker.vim.vim', })
+call jetpack#add('TimUntersberger/neogit', { 'on_event': 'VimEnter', })
 
 " viewability, statusline
 call jetpack#add('itchyny/vim-cursorword', { 'on_event': ['VimEnter'], 'hook_post_source': 'source $HOME/.config/nvim/rc/vim/vim-cursorword.vim', })

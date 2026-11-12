@@ -7,7 +7,13 @@
 --no-binary
 
 # 3. 出力フォーマット
+#--field-match-separator=\t
+#--field-context-separator=\t
+--vimgrep
+--no-column
 # --field-match-separator=\t
 # --field-context-separator=\t
 # --no-heading
 # --with-filename
+
+

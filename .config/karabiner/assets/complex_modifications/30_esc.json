@@ -2,15 +2,20 @@
   "title": "[30:esc] behaviors",
   "rules": [
     {
-      "description": "escキーを押したときに、英数キーも送信する",
+      "description": "escキーを押したときに、英数キーも送信する（日本語入力中のみ）",
       "manipulators": [
         {
           "type": "basic",
           "from": { "key_code": "escape" },
-          "to": [ { "key_code": "japanese_eisuu" }, { "key_code": "escape" } ]
+          "to": [ { "key_code": "japanese_eisuu" }, { "key_code": "escape" } ],
+          "conditions": [
+            {
+              "type": "input_source_if",
+              "input_sources": [ { "language": "ja" } ]
+            }
+          ]
         }
       ]
     }
   ]
 }
-
