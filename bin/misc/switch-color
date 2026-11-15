@@ -11,13 +11,13 @@ MediaAccessibility.framework の表示フィルタ API を直接叩く。
 
 ## tmux の配色
 グレイスケールフィルタ下では彩度が落ちて暗色同士の判別が付きにくいので、
-明るい無彩色の配色 (.config/tmux/tmux-theme-gray.conf) に差し替える。
-off で通常配色 (tmux-theme-normal.conf) に戻る。
+明るい無彩色の配色 (.config/tmux/tmux-theme-gry.conf) に差し替える。
+off で通常配色 (tmux-theme-std.conf) に戻る。
 tmux 未インストール / サーバー未起動なら何もしない。
 
-direnv の $TMUX_PANE_STYLE でペイン個別に色を付けている場合、そのペインスコープ設定は
+direnv の $TMUX_STD でペイン個別に色を付けている場合、そのペインスコープ設定は
 グローバルより優先されるためテーマを読み込むだけでは取り残される。各 .envrc に
-$TMUX_PANE_STYLE_GRAY を用意しておくと、グレースケール時はそちらに切り替わる
+$TMUX_GRY を用意しておくと、グレースケール時はそちらに切り替わる
 (未設定ならグローバルのライト背景を継承)。切り替えの実体は下記 2 箇所:
   - bin/tmux/tmux_pane_style_with_env: ディレクトリ移動時。@switch_color を見て選ぶ
   - reapply_pane_styles (このスクリプト): テーマ切り替え時。既存の全ペインに貼り直す
@@ -108,7 +108,7 @@ def reapply_pane_styles(enabled):
 
 def apply_tmux_theme(enabled):
     theme = TMUX_THEME_DIR / (
-        "tmux-theme-gray.conf" if enabled else "tmux-theme-normal.conf"
+        "tmux-theme-gry.conf" if enabled else "tmux-theme-std.conf"
     )
     if not theme.exists():
         return

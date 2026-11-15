@@ -54,7 +54,7 @@ call jetpack#add('neovim/nvim-lspconfig', {
 call jetpack#add('ray-x/lsp_signature.nvim', { 'on_event': 'VimEnter', })
 " lsp> progress message
 call jetpack#add('j-hui/fidget.nvim', { 'on_event': 'LspAttach', 'hook_post_source': 'source $HOME/.config/nvim/rc/lua/fidget.nvim.lua',})
-call jetpack#add('SmiteshP/nvim-navic', { 'on_event': 'VimEnter', })
+"call jetpack#add('SmiteshP/nvim-navic', { 'on_event': 'VimEnter', })
 
 " git
 call jetpack#add('tpope/vim-fugitive', { 'on_event': 'VimEnter', 'hook_source': 'source $HOME/.config/nvim/rc/vim/vim-fugitive.vim', })
@@ -112,7 +112,7 @@ call jetpack#add('lambdalisue/vim-fern-renderer-nerdfont', {
 "      \ 'on_event': 'VimEnter',
 "      \ 'depends': ['lambdalisue/fern.vim'],
 "      \ })
-call jetpack#add('easymotion/vim-easymotion', { 'on_event': 'VimEnter', 'hook_post_source': 'source $HOME/.config/nvim/rc/vim/vim-easymotion.vim', })
+"call jetpack#add('easymotion/vim-easymotion', { 'on_event': 'VimEnter', 'hook_post_source': 'source $HOME/.config/nvim/rc/vim/vim-easymotion.vim', })
 
 " jump between files
 call jetpack#add('tpope/vim-projectionist', { 'on_event': 'VimEnter', 'hook_post_source': 'source $HOME/.config/nvim/rc/vim/vim-projectionist.vim', })

@@ -1,14 +1,6 @@
--- winbar を有効にし、nvim-navic が提供する文字列を表示
-vim.o.winbar = "%{%v:lua.require'nvim-navic'.get_location()%}"
-local navic = require("nvim-navic")
 local capabilities = vim.lsp.protocol.make_client_capabilities()
 vim.lsp.config('*', {
   on_attach = function(client, bufnr)
-    -- nvim-navic の初期化
-    if client.server_capabilities.documentSymbolProvider then
-      navic.attach(client, bufnr)
-    end
-
     -- Buffer local mappings.
     local opts = { buffer = bufnr }
     vim.keymap.set('n', 'gD', vim.lsp.buf.declaration, opts)

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # direnv が .envrc から export したペイン色にペインの背景色を追従させる。
-#   通常時         : $TMUX_PANE_STYLE
-#   グレースケール時: $TMUX_PANE_STYLE_GRAY  (switch-color on。未設定ならグローバル継承)
+#   通常時         : $TMUX_STD
+#   グレースケール時: $TMUX_GRY  (switch-color on。未設定ならグローバル継承)
 # どちらを使うかは tmux のグローバルオプション @switch_color で判定する
 # (.config/tmux/tmux-theme-{normal,gray}.conf が設定)。
 #
@@ -20,9 +20,9 @@
 [[ -z "$TMUX_PANE" ]] && exit 0
 
 if [[ "$(tmux show-options -gv @switch_color 2>/dev/null)" == "on" ]]; then
-  style="$TMUX_PANE_STYLE_GRAY"
+  style="$TMUX_GRY"
 else
-  style="$TMUX_PANE_STYLE"
+  style="$TMUX_STD"
 fi
 
 current=$(tmux show-options -p -t "$TMUX_PANE" -v window-style 2>/dev/null)
@@ -38,8 +38,8 @@ fi
 
 # 控えの更新。ディレクトリを跨いだ時だけ書き込めば十分なので差分を見る。
 saved=$(tmux show-options -p -t "$TMUX_PANE" -v @pane_style_normal 2>/dev/null)
-if [[ "$saved" != "$TMUX_PANE_STYLE" ]]; then
-  tmux set-option -p -t "$TMUX_PANE" @pane_style_normal "$TMUX_PANE_STYLE"
-  tmux set-option -p -t "$TMUX_PANE" @pane_style_gray   "$TMUX_PANE_STYLE_GRAY"
+if [[ "$saved" != "$TMUX_STD" ]]; then
+  tmux set-option -p -t "$TMUX_PANE" @pane_style_normal "$TMUX_STD"
+  tmux set-option -p -t "$TMUX_PANE" @pane_style_gray   "$TMUX_GRY"
 fi
 exit 0
