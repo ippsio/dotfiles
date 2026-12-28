@@ -85,6 +85,16 @@
         {"type": "basic", "from": {"key_code": "y", "modifiers": {"mandatory": ["right_command"], "optional": ["any"]}}, "to": []},
         {"type": "basic", "from": {"key_code": "z", "modifiers": {"mandatory": ["right_command"], "optional": ["any"]}}, "to": []}
       ]
+    },
+    {
+      "description": "15: command + f2: switch-color",
+      "manipulators": [
+        {
+          "type": "basic",
+          "from": {"key_code": "f2", "modifiers": {"mandatory": ["command"], "optional": ["any"]}},
+          "to": [ {"shell_command": "$HOME/dotfiles/bin/misc/switch-color"} ]
+        }
+      ]
     }
   ]
 }

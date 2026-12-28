@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+
+# f1 でメモをトグルするための tmux 用ラッパー。
+set -u
+
+if [[ $(tmux display-message -p '#{window_name}') == memo ]]; then
+  tmux send-keys F1
+  exit
+fi
+
+memo_window_id=$(tmux list-windows -F '#{window_id} #{window_name}' | awk '$2 == "memo" { print $1; exit }')
+if [[ -n $memo_window_id ]]; then
+  tmux select-window -t "$memo_window_id"
+  exit
+fi
+
+new_window_id=$(tmux new-window -P -F '#{window_id}' -n memo "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/${1:-memo-single}")
+tmux set-window-option -t "$new_window_id" automatic-rename off

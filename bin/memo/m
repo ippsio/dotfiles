@@ -1,1 +1,2 @@
-memo
+#!/usr/bin/env bash
+$HOME/dotfiles/bin/memo/memo-single
